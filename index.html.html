@@ -1,0 +1,1528 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>DSA Mastery Sheet — Spaced Repetition Tracker</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Newsreader:ital,opsz,wght@0,6..72,500;0,6..72,600;1,6..72,500&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #F8F7F4;
+      --surface: #FFFFFF;
+      --surface-subtle: #F2EFE9;
+      --ink: #1C1B19;
+      --ink-muted: #6B665E;
+      --border: #E5E0D8;
+      --accent: #8B2635;
+      --accent-soft: #F7ECEE;
+      --accent-hover: #701D2A;
+      --brass: #8A6B3E;
+      --brass-soft: #F5EFE4;
+      --done: #2E5A44;
+      --done-soft: #EAF3EE;
+    }
+
+    html.dark {
+      --bg: #141312;
+      --surface: #1D1C1A;
+      --surface-subtle: #262421;
+      --ink: #ECE9E2;
+      --ink-muted: #9C968C;
+      --border: #302D29;
+      --accent: #D66877;
+      --accent-soft: #311F22;
+      --accent-hover: #E57D8B;
+      --brass: #C9A66B;
+      --brass-soft: #2D261B;
+      --done: #6BB38E;
+      --done-soft: #1B2C24;
+    }
+
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--bg);
+      color: var(--ink);
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+
+    .font-editorial {
+      font-family: 'Newsreader', Georgia, serif;
+    }
+
+    .card {
+      background-color: var(--surface);
+      border: 1px solid var(--border);
+    }
+
+    .surface-subtle {
+      background-color: var(--surface-subtle);
+    }
+
+    .border-hairline {
+      border-color: var(--border);
+    }
+
+    .text-muted {
+      color: var(--ink-muted);
+    }
+
+    .accent-bg {
+      background-color: var(--accent);
+      color: #FFFFFF;
+    }
+
+    .accent-bg:hover {
+      background-color: var(--accent-hover);
+    }
+
+    .accent-soft {
+      background-color: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    .brass-soft {
+      background-color: var(--brass-soft);
+      color: var(--brass);
+    }
+
+    .done-soft {
+      background-color: var(--done-soft);
+      color: var(--done);
+    }
+
+    /* Custom checkbox styling */
+    .dsa-check {
+      appearance: none;
+      -webkit-appearance: none;
+      width: 1.25rem;
+      height: 1.25rem;
+      border-radius: 0.375rem;
+      border: 1.5px solid var(--border);
+      background-color: var(--surface);
+      cursor: pointer;
+      display: inline-grid;
+      place-content: center;
+      flex-shrink: 0;
+      transition: all 0.15s ease;
+    }
+
+    .dsa-check:hover {
+      border-color: var(--accent);
+    }
+
+    .dsa-check:checked {
+      background-color: var(--accent);
+      border-color: var(--accent);
+    }
+
+    .dsa-check:checked::after {
+      content: "";
+      width: 0.55rem;
+      height: 0.32rem;
+      border-left: 2px solid #FFFFFF;
+      border-bottom: 2px solid #FFFFFF;
+      transform: rotate(-45deg) translate(1px, -1px);
+    }
+
+    .revisit-pill {
+      transition: all 0.15s ease;
+    }
+
+    .revisit-pill:hover {
+      transform: translateY(-1px);
+    }
+
+    /* Subtle scrollbar */
+    ::-webkit-scrollbar {
+      width: 7px;
+      height: 7px;
+    }
+    ::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: var(--border);
+      border-radius: 999px;
+    }
+  </style>
+</head>
+<body class="min-h-screen antialiased selection:bg-[#8B2635]/20">
+  <!-- Top Navigation -->
+  <header class="sticky top-0 z-30 border-b border-hairline backdrop-blur-md" style="background-color: color-mix(in srgb, var(--bg) 88%, transparent);">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-3">
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-8 h-8 rounded-lg accent-bg flex items-center justify-center flex-shrink-0 font-editorial font-semibold text-base">
+          D
+        </div>
+        <div class="min-w-0">
+          <h1 class="font-editorial text-lg sm:text-xl font-semibold leading-tight truncate">DSA Spaced Sheet</h1>
+          <p class="text-[11px] text-muted hidden sm:block">169 Problems &middot; 3/Day Auto-Schedule &middot; 15 Revisit Checkpoints</p>
+        </div>
+      </div>
+
+      <!-- View Tabs -->
+      <nav class="flex items-center gap-1 p-1 rounded-xl surface-subtle border border-hairline" aria-label="Primary Views">
+        <button id="tab-sheet" data-view="sheet" class="nav-tab px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition-all">
+          Sheet
+        </button>
+        <button id="tab-revisit" data-view="revisit" class="nav-tab px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition-all flex items-center gap-1.5">
+          <span>Revisits</span>
+          <span id="nav-due-badge" class="hidden px-1.5 py-0.5 text-[10px] font-semibold rounded-full accent-bg">0</span>
+        </button>
+        <button id="tab-schedule" data-view="schedule" class="nav-tab px-3 py-1.5 rounded-lg text-xs sm:text-sm font-medium transition-all">
+          Schedule
+        </button>
+      </nav>
+
+      <!-- Right Actions -->
+      <div class="flex items-center gap-1.5">
+        <button id="btn-theme" title="Toggle theme" class="p-2 rounded-lg border border-hairline hover:opacity-80 transition-opacity card" aria-label="Toggle dark mode">
+          <i data-lucide="moon" class="w-4 h-4"></i>
+        </button>
+        <button id="btn-settings" title="Schedule settings &amp; backup" class="p-2 rounded-lg border border-hairline hover:opacity-80 transition-opacity card" aria-label="Open settings">
+          <i data-lucide="sliders-horizontal" class="w-4 h-4"></i>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Container -->
+  <main class="max-w-6xl mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-6">
+    <!-- Top Summary Strip -->
+    <section class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+      <div class="card rounded-2xl p-4 sm:p-5 flex flex-col justify-between">
+        <div class="flex items-center justify-between text-xs text-muted font-medium">
+          <span>Overall Mastery</span>
+          <span id="kpi-pct" class="font-semibold" style="color: var(--accent);">0%</span>
+        </div>
+        <div class="mt-2 flex items-baseline gap-1.5">
+          <span id="kpi-solved" class="font-editorial text-2xl sm:text-3xl font-semibold">0</span>
+          <span class="text-xs text-muted">/ 169 solved</span>
+        </div>
+        <div class="mt-3 h-1.5 rounded-full surface-subtle overflow-hidden">
+          <div id="kpi-progress-bar" class="h-full rounded-full transition-all duration-300" style="width: 0%; background-color: var(--accent);"></div>
+        </div>
+      </div>
+
+      <div class="card rounded-2xl p-4 sm:p-5 flex flex-col justify-between">
+        <div class="flex items-center justify-between text-xs text-muted font-medium">
+          <span>Current Daily Batch</span>
+          <span id="kpi-batch-label" class="px-2 py-0.5 rounded-full text-[11px] font-semibold brass-soft">Day 1</span>
+        </div>
+        <div class="mt-2 flex items-baseline gap-1.5">
+          <span id="kpi-batch-progress" class="font-editorial text-2xl sm:text-3xl font-semibold">0 / 3</span>
+          <span class="text-xs text-muted">in active batch</span>
+        </div>
+        <div id="kpi-batch-dots" class="mt-3 flex items-center gap-1.5"></div>
+      </div>
+
+      <div class="card rounded-2xl p-4 sm:p-5 flex flex-col justify-between">
+        <div class="flex items-center justify-between text-xs text-muted font-medium">
+          <span>Due Today</span>
+          <span id="kpi-today-date" class="text-[11px] font-mono"></span>
+        </div>
+        <div class="mt-2 flex items-baseline gap-1.5">
+          <span id="kpi-due-today" class="font-editorial text-2xl sm:text-3xl font-semibold">0</span>
+          <span class="text-xs text-muted">revisits pending</span>
+        </div>
+        <button id="btn-jump-revisits" class="mt-3 text-left text-xs font-medium hover:underline flex items-center gap-1" style="color: var(--accent);">
+          <span>Open revision queue</span>
+          <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
+        </button>
+      </div>
+
+      <div class="card rounded-2xl p-4 sm:p-5 flex flex-col justify-between">
+        <div class="flex items-center justify-between text-xs text-muted font-medium">
+          <span>Completed Batches</span>
+          <i data-lucide="calendar-check-2" class="w-4 h-4 text-muted"></i>
+        </div>
+        <div class="mt-2 flex items-baseline gap-1.5">
+          <span id="kpi-batches-done" class="font-editorial text-2xl sm:text-3xl font-semibold">0</span>
+          <span class="text-xs text-muted">full 3-Q days</span>
+        </div>
+        <p id="kpi-revisits-done" class="mt-3 text-xs text-muted">0 revisit checkpoints ticked</p>
+      </div>
+    </section>
+
+    <!-- VIEW 1: DSA SHEET -->
+    <section id="view-sheet" class="space-y-4">
+      <!-- Filter & Search Controls -->
+      <div class="card rounded-2xl p-3.5 sm:p-4 flex flex-col md:flex-row gap-3 items-stretch md:items-center justify-between">
+        <div class="relative flex-1">
+          <i data-lucide="search" class="w-4 h-4 text-muted absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+          <input id="search-input" type="text" placeholder="Search 169 questions or topics..." class="w-full pl-10 pr-4 py-2 text-sm rounded-xl surface-subtle border border-hairline focus:outline-none focus:ring-1" style="--tw-ring-color: var(--accent);" />
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+          <select id="filter-topic" class="px-3 py-2 text-xs sm:text-sm rounded-xl surface-subtle border border-hairline focus:outline-none max-w-[200px]">
+            <option value="all">All 14 Topics</option>
+          </select>
+
+          <select id="filter-status" class="px-3 py-2 text-xs sm:text-sm rounded-xl surface-subtle border border-hairline focus:outline-none">
+            <option value="all">All Status</option>
+            <option value="unsolved">Unsolved</option>
+            <option value="solved">Solved</option>
+            <option value="due">Due Today</option>
+            <option value="new">NEW Only</option>
+          </select>
+
+          <button id="btn-toggle-all" class="px-3 py-2 text-xs sm:text-sm font-medium rounded-xl border border-hairline card hover:opacity-80 transition-opacity whitespace-nowrap">
+            Collapse All
+          </button>
+        </div>
+      </div>
+
+      <!-- Spaced Repetition Info Strip -->
+      <div class="rounded-xl px-4 py-2.5 surface-subtle border border-hairline flex flex-wrap items-center justify-between gap-2 text-xs text-muted">
+        <div class="flex items-center gap-2 flex-wrap">
+          <span class="font-semibold" style="color: var(--ink);">Auto-Revisit Cycle:</span>
+          <span class="font-mono text-[11px]">Day 1 &rarr; 3 &rarr; 7 &rarr; 14 &rarr; 21 &rarr; 30 &rarr; 40 &rarr; 50 &rarr; 60 &rarr; 70 &rarr; 80 &rarr; 90 &rarr; 100 &rarr; 110 &rarr; 120</span>
+        </div>
+        <span id="sheet-match-count" class="font-medium">Showing 169 questions</span>
+      </div>
+
+      <!-- Topics Accordion Container -->
+      <div id="topics-container" class="space-y-3"></div>
+    </section>
+
+    <!-- VIEW 2: REVISIT QUEUE -->
+    <section id="view-revisit" class="hidden space-y-5">
+      <div class="card rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <h2 class="font-editorial text-xl sm:text-2xl font-semibold">Daily Revision Queue</h2>
+          <p class="text-xs sm:text-sm text-muted mt-0.5">Tick off revisit checkpoints as you review them, or pick any future date to preview your workload.</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <input id="revisit-date-picker" type="date" class="px-3 py-1.5 text-sm rounded-xl surface-subtle border border-hairline focus:outline-none" />
+          <button data-offset="0" class="date-quick-btn px-2.5 py-1.5 text-xs font-medium rounded-lg border border-hairline card hover:opacity-80">Today</button>
+          <button data-offset="1" class="date-quick-btn px-2.5 py-1.5 text-xs font-medium rounded-lg border border-hairline card hover:opacity-80">+1d</button>
+          <button data-offset="3" class="date-quick-btn px-2.5 py-1.5 text-xs font-medium rounded-lg border border-hairline card hover:opacity-80">+3d</button>
+          <button data-offset="7" class="date-quick-btn px-2.5 py-1.5 text-xs font-medium rounded-lg border border-hairline card hover:opacity-80">+7d</button>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-5 gap-5">
+        <!-- Due on Selected Date -->
+        <div class="lg:col-span-3 card rounded-2xl p-4 sm:p-5 space-y-4">
+          <div class="flex items-center justify-between border-b border-hairline pb-3">
+            <div>
+              <h3 class="font-semibold text-sm sm:text-base">Scheduled for <span id="revisit-selected-label" class="font-editorial"></span></h3>
+              <p id="revisit-due-sub" class="text-xs text-muted mt-0.5">0 questions due</p>
+            </div>
+            <span id="revisit-due-count-pill" class="px-2.5 py-1 rounded-full text-xs font-semibold accent-soft">0 due</span>
+          </div>
+          <div id="revisit-due-list" class="space-y-2.5"></div>
+        </div>
+
+        <!-- Upcoming 14 Days -->
+        <div class="lg:col-span-2 card rounded-2xl p-4 sm:p-5 space-y-4">
+          <div class="border-b border-hairline pb-3">
+            <h3 class="font-semibold text-sm sm:text-base">Upcoming 14 Days</h3>
+            <p class="text-xs text-muted mt-0.5">Click any date to inspect its questions</p>
+          </div>
+          <div id="revisit-upcoming-list" class="space-y-2 max-h-[520px] overflow-y-auto pr-1"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEW 3: SCHEDULE & STATS -->
+    <section id="view-schedule" class="hidden space-y-5">
+      <!-- Batch Schedule Table -->
+      <div class="card rounded-2xl p-4 sm:p-5 space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div>
+            <h2 class="font-editorial text-xl sm:text-2xl font-semibold">3-Question Batch Schedule</h2>
+            <p class="text-xs sm:text-sm text-muted">Every 3 ticked questions form a daily batch and automatically lock into the 15-checkpoint revision curve.</p>
+          </div>
+          <span id="schedule-start-summary" class="text-xs px-3 py-1.5 rounded-lg surface-subtle border border-hairline font-medium"></span>
+        </div>
+        <div id="batch-schedule-container" class="overflow-x-auto"></div>
+      </div>
+
+      <!-- Topic Mastery Breakdown -->
+      <div class="card rounded-2xl p-4 sm:p-5 space-y-4">
+        <div>
+          <h2 class="font-editorial text-xl sm:text-2xl font-semibold">Topic-Wise Progress</h2>
+          <p class="text-xs sm:text-sm text-muted">Breakdown across all 14 DSA modules</p>
+        </div>
+        <div id="topic-stats-grid" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Settings & Backup Modal -->
+  <div id="modal-settings" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/50 backdrop-blur-sm">
+    <div class="card rounded-2xl w-full max-w-md p-5 sm:p-6 space-y-5 shadow-xl">
+      <div class="flex items-center justify-between border-b border-hairline pb-3">
+        <h2 class="font-editorial text-xl font-semibold">Schedule Settings &amp; Data</h2>
+        <button id="btn-close-settings" class="p-1.5 rounded-lg hover:opacity-70 text-muted" aria-label="Close settings">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <div class="space-y-4">
+        <div>
+          <label for="input-start-date" class="block text-xs font-semibold uppercase tracking-wider text-muted mb-1.5">Start Date (Batch Day 1)</label>
+          <input id="input-start-date" type="date" class="w-full px-3.5 py-2 text-sm rounded-xl surface-subtle border border-hairline focus:outline-none" />
+          <p class="text-[11px] text-muted mt-1">Batch Day 1 uses this date; every subsequent 3 solved questions increment by +1 day.</p>
+        </div>
+
+        <div>
+          <label for="input-daily-target" class="block text-xs font-semibold uppercase tracking-wider text-muted mb-1.5">Questions Per Day (Batch Size)</label>
+          <input id="input-daily-target" type="number" min="1" max="20" value="3" class="w-full px-3.5 py-2 text-sm rounded-xl surface-subtle border border-hairline focus:outline-none" />
+        </div>
+
+        <div class="pt-2 border-t border-hairline space-y-2.5">
+          <p class="text-xs font-semibold uppercase tracking-wider text-muted">Backup &amp; Export</p>
+          <div class="grid grid-cols-2 gap-2">
+            <button id="btn-export-csv" class="px-3 py-2 text-xs font-medium rounded-xl border border-hairline card hover:opacity-80 flex items-center justify-center gap-1.5">
+              <i data-lucide="table" class="w-3.5 h-3.5"></i> Export CSV
+            </button>
+            <button id="btn-export-json" class="px-3 py-2 text-xs font-medium rounded-xl border border-hairline card hover:opacity-80 flex items-center justify-center gap-1.5">
+              <i data-lucide="download" class="w-3.5 h-3.5"></i> Backup JSON
+            </button>
+          </div>
+          <label class="w-full px-3 py-2 text-xs font-medium rounded-xl border border-hairline card hover:opacity-80 flex items-center justify-center gap-1.5 cursor-pointer">
+            <i data-lucide="upload" class="w-3.5 h-3.5"></i> Restore from JSON Backup
+            <input id="input-import-json" type="file" accept=".json" class="hidden" />
+          </label>
+        </div>
+
+        <div class="pt-2 border-t border-hairline flex items-center justify-between gap-2">
+          <button id="btn-ask-reset" class="px-3 py-2 text-xs font-medium rounded-xl text-red-700 dark:text-red-400 hover:underline">
+            Reset All Progress
+          </button>
+          <button id="btn-save-settings" class="px-4 py-2 text-xs sm:text-sm font-medium rounded-xl accent-bg">
+            Save Changes
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Reset Confirmation Modal -->
+  <div id="modal-confirm-reset" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-black/50 backdrop-blur-sm">
+    <div class="card rounded-2xl w-full max-w-sm p-5 space-y-4 shadow-xl">
+      <h3 class="font-editorial text-lg font-semibold">Reset all solved progress?</h3>
+      <p class="text-xs sm:text-sm text-muted">This will untick all 169 questions, clear revisit checkmarks, and remove saved notes. Consider exporting a JSON backup first.</p>
+      <div class="flex justify-end gap-2 pt-2">
+        <button id="btn-cancel-reset" class="px-3.5 py-2 text-xs font-medium rounded-xl border border-hairline card">Cancel</button>
+        <button id="btn-confirm-reset" class="px-3.5 py-2 text-xs font-medium rounded-xl accent-bg">Yes, Reset Everything</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="fixed bottom-5 right-5 z-50 pointer-events-none opacity-0 translate-y-2 transition-all duration-200 max-w-sm">
+    <div class="card rounded-xl px-4 py-3 shadow-lg flex items-center gap-2.5 border-l-4" style="border-left-color: var(--accent);">
+      <i data-lucide="sparkles" class="w-4 h-4 flex-shrink-0" style="color: var(--accent);"></i>
+      <p id="toast-msg" class="text-xs sm:text-sm font-medium"></p>
+    </div>
+  </div>
+
+  <script>
+    const REVISIT_DAYS = [1, 3, 7, 14, 21, 30, 40, 50, 60, 70, 80, 90, 100, 110, 120];
+    const STORAGE_KEY = 'dsa_spaced_sheet_v1';
+
+    const TOPICS = [
+      {
+        id: 't1',
+        title: '1. Number Logic and Prime Numbers',
+        questions: [
+          { id: 1, title: 'Palindrome Number', tag: 'Original' },
+          { id: 2, title: 'Check if a Number is Armstrong', tag: 'Original' },
+          { id: 3, title: 'Check if a Number is a Strong Number', tag: 'Original' },
+          { id: 4, title: 'Check for Perfect Number', tag: 'Original' },
+          { id: 5, title: 'Check if a Number is a Harshad Number', tag: 'Original' },
+          { id: 6, title: 'Replace all zeros with ones', tag: 'Original' },
+          { id: 7, title: 'Sum of digits of a number', tag: 'Original' },
+          { id: 8, title: 'Check divisibility by 9', tag: 'Original' },
+          { id: 9, title: 'Find GCD of two numbers', tag: 'Original' },
+          { id: 10, title: 'Find LCM of two numbers', tag: 'Original' },
+          { id: 11, title: 'Simplify a fraction', tag: 'Original' },
+          { id: 12, title: 'Find all divisors of a number', tag: 'Original' },
+          { id: 13, title: 'Permutations of people occupying seats', tag: 'Original' },
+          { id: 14, title: 'Check if a number is prime', tag: 'Original' },
+          { id: 15, title: 'Count prime numbers in a range', tag: 'Original' },
+          { id: 16, title: 'Check whether a number can be expressed as the sum of two primes', tag: 'Original' },
+          { id: 17, title: 'Binary exponentiation', tag: 'Original' },
+          { id: 18, title: 'Prime factorization', tag: 'Original' }
+        ]
+      },
+      {
+        id: 't2',
+        title: '2. Number Representation and Bit Manipulation',
+        questions: [
+          { id: 19, title: 'Convert binary to decimal', tag: 'Original' },
+          { id: 20, title: 'Convert decimal to binary', tag: 'Original' },
+          { id: 21, title: 'Count set bits in a number', tag: 'Original' },
+          { id: 22, title: 'Find the number of bit flips required to convert A into B', tag: 'Original' },
+          { id: 23, title: 'Single Number I', tag: 'Original' },
+          { id: 24, title: 'Count distinct OR values of subarrays', tag: 'Original' }
+        ]
+      },
+      {
+        id: 't3',
+        title: '3. Arrays and Rearrangement',
+        questions: [
+          { id: 25, title: 'Find the second largest element', tag: 'Original' },
+          { id: 26, title: 'Find the missing number', tag: 'Original' },
+          { id: 27, title: 'Move all zeros to the end', tag: 'Original' },
+          { id: 28, title: 'Remove duplicates from a sorted array', tag: 'Original' },
+          { id: 29, title: 'Rotate an array', tag: 'Original' },
+          { id: 30, title: 'Find leaders in an array', tag: 'Original' },
+          { id: 31, title: 'Find union of two sorted arrays', tag: 'Original' },
+          { id: 32, title: 'Find intersection of two arrays', tag: 'Original' },
+          { id: 33, title: 'Merge two sorted arrays', tag: 'Original' },
+          { id: 34, title: 'Sort an array containing 0s, 1s and 2s', tag: 'Original' },
+          { id: 35, title: 'Rearrange array elements by sign', tag: 'Original' },
+          { id: 36, title: 'Best time to buy and sell stock', tag: 'Original' },
+          { id: 37, title: 'Find maximum product of three numbers', tag: 'Original' },
+          { id: 38, title: 'Find repeating and missing numbers', tag: 'Original' },
+          { id: 39, title: 'Find the duplicate number', tag: 'Original' },
+          { id: 40, title: '3Sum problem', tag: 'Original' }
+        ]
+      },
+      {
+        id: 't4',
+        title: '4. Frequency and Hashing',
+        questions: [
+          { id: 41, title: 'Count frequency of each element', tag: 'Original' },
+          { id: 42, title: 'Find the highest occurring element', tag: 'Original' },
+          { id: 43, title: 'Find the first non-repeating element', tag: 'Original' },
+          { id: 44, title: 'Find the repeating element', tag: 'Original' },
+          { id: 45, title: 'Remove duplicates from an unsorted array', tag: 'Original' },
+          { id: 46, title: 'Check whether one array is a subset of another', tag: 'Original' },
+          { id: 47, title: 'Find symmetric pairs', tag: 'Original' },
+          { id: 48, title: 'Two Sum', tag: 'Original' },
+          { id: 49, title: 'Majority Element', tag: 'Original' },
+          { id: 50, title: 'Longest Consecutive Sequence', tag: 'Original' },
+          { id: 51, title: 'Count pairs in an array having a given sum', tag: 'NEW' },
+          { id: 52, title: 'Find common elements in three sorted arrays', tag: 'NEW' },
+          { id: 53, title: 'Find the difference between two arrays', tag: 'NEW' },
+          { id: 54, title: 'Find the element occurring an odd number of times', tag: 'NEW' },
+          { id: 55, title: 'Check whether two arrays have the same frequency of elements', tag: 'NEW' },
+          { id: 56, title: 'Find the longest subarray with equal 0s and 1s', tag: 'NEW' }
+        ]
+      },
+      {
+        id: 't5',
+        title: '5. Strings',
+        questions: [
+          { id: 57, title: 'Count vowels, consonants and spaces', tag: 'Original' },
+          { id: 58, title: 'Find the first non-repeating character', tag: 'Original' },
+          { id: 59, title: 'Find the maximum frequency character', tag: 'Original' },
+          { id: 60, title: 'Remove a particular character from a string', tag: 'Original' },
+          { id: 61, title: 'Capitalize the first and last character of each word', tag: 'Original' },
+          { id: 62, title: 'Find the next lexicographic letter', tag: 'Original' },
+          { id: 63, title: 'Find the sum of numbers present in a string', tag: 'Original' },
+          { id: 64, title: 'Reverse words in a string', tag: 'Original' },
+          { id: 65, title: 'Find the longest common prefix', tag: 'Original' },
+          { id: 66, title: 'Check whether one string is a rotation of another', tag: 'Original' },
+          { id: 67, title: 'Check whether two strings are anagrams', tag: 'Original' },
+          { id: 68, title: 'Find the first occurrence of a substring', tag: 'Original' },
+          { id: 69, title: 'Roman to Integer', tag: 'Original' },
+          { id: 70, title: 'Check whether two strings are isomorphic', tag: 'Original' },
+          { id: 71, title: 'Group Anagrams', tag: 'Original' },
+          { id: 72, title: 'String Compression', tag: 'Original' },
+          { id: 73, title: 'Longest Palindromic Substring', tag: 'Original' },
+          { id: 74, title: 'Count Palindromic Substrings', tag: 'Original' },
+          { id: 75, title: 'Convert number into words', tag: 'Original' },
+          { id: 76, title: 'Compare Version Numbers', tag: 'Original' },
+          { id: 77, title: 'String to Integer (ATOI)', tag: 'Original' },
+          { id: 78, title: 'Check whether a string contains only digits', tag: 'NEW' },
+          { id: 79, title: 'Find the most frequent word in a sentence', tag: 'NEW' },
+          { id: 80, title: 'Sort characters of a string by frequency', tag: 'NEW' },
+          { id: 81, title: 'Find all duplicate characters in a string', tag: 'NEW' },
+          { id: 82, title: 'Check whether one string is a subsequence of another', tag: 'NEW' },
+          { id: 83, title: 'Reverse every individual word without changing word order', tag: 'NEW' }
+        ]
+      },
+      {
+        id: 't6',
+        title: '6. Sorting and Binary Search',
+        questions: [
+          { id: 84, title: 'Find the rank of an element in an array', tag: 'Original' },
+          { id: 85, title: 'Sort elements by frequency', tag: 'Original' },
+          { id: 86, title: 'Find first and last occurrence of an element', tag: 'Original' },
+          { id: 87, title: 'Count occurrences in a sorted array', tag: 'Original' },
+          { id: 88, title: 'Find square root using binary search', tag: 'Original' },
+          { id: 89, title: 'Implement Merge Sort', tag: 'Original' },
+          { id: 90, title: 'Sort an array of strings', tag: 'Original' },
+          { id: 91, title: 'Find Kth largest element', tag: 'Original' },
+          { id: 92, title: 'Search in a rotated sorted array', tag: 'Original' },
+          { id: 93, title: 'Find peak element', tag: 'Original' },
+          { id: 94, title: 'Koko Eating Bananas', tag: 'Original' },
+          { id: 95, title: 'Book Allocation Problem', tag: 'Original' },
+          { id: 96, title: 'Count inversions in an array', tag: 'Original' }
+        ]
+      },
+      {
+        id: 't7',
+        title: '7. Prefix Sum and Sliding Window',
+        questions: [
+          { id: 97, title: 'Find equilibrium index', tag: 'Original' },
+          { id: 98, title: 'Find maximum odd numbers in a K-sized window', tag: 'Original' },
+          { id: 99, title: 'Diet Plan Performance', tag: 'Original' },
+          { id: 100, title: 'Count distinct numbers in every subarray of size K', tag: 'Original' },
+          { id: 101, title: "Maximum Subarray Sum (Kadane's Algorithm)", tag: 'Original' },
+          { id: 102, title: 'Subarray Sum Equals K', tag: 'Original' },
+          { id: 103, title: 'Longest Subarray with Sum K', tag: 'Original' },
+          { id: 104, title: 'Largest Subarray with Sum 0', tag: 'Original' },
+          { id: 105, title: 'Subarray Sum Divisible by K', tag: 'Original' },
+          { id: 106, title: 'Binary Subarrays With Sum', tag: 'Original' },
+          { id: 107, title: 'Longest Substring Without Repeating Characters', tag: 'Original' },
+          { id: 108, title: 'Max Consecutive Ones III', tag: 'Original' },
+          { id: 109, title: 'Maximum Product Subarray', tag: 'Original' },
+          { id: 110, title: 'Count Subarrays with XOR K', tag: 'Original' },
+          { id: 111, title: 'Subarrays with At Most K Distinct Elements', tag: 'Original' },
+          { id: 112, title: 'Maximum Points You Can Obtain from Cards', tag: 'Original' },
+          { id: 113, title: 'Sliding Window Maximum', tag: 'Original' },
+          { id: 114, title: 'Minimum Window Substring', tag: 'Original' }
+        ]
+      },
+      {
+        id: 't8',
+        title: '8. Matrices / 2D Arrays',
+        questions: [
+          { id: 115, title: 'Find the row with maximum number of 1s', tag: 'Original' },
+          { id: 116, title: 'Spiral Matrix Traversal', tag: 'Original' },
+          { id: 117, title: 'Rotate Matrix by 90 Degrees', tag: 'Original' },
+          { id: 118, title: 'Set Matrix Zeroes', tag: 'Original' },
+          { id: 119, title: 'Search in a 2D Matrix I', tag: 'Original' },
+          { id: 120, title: 'Search in a 2D Matrix II', tag: 'Original' },
+          { id: 121, title: 'Count Square Submatrices with All Ones', tag: 'Original' },
+          { id: 122, title: 'Add two matrices', tag: 'NEW' },
+          { id: 123, title: 'Multiply two matrices', tag: 'NEW' },
+          { id: 124, title: 'Find the sum of each row and column', tag: 'NEW' },
+          { id: 125, title: 'Print boundary elements of a matrix', tag: 'NEW' },
+          { id: 126, title: 'Print a matrix in wave form', tag: 'NEW' },
+          { id: 127, title: 'Find the saddle point of a matrix', tag: 'NEW' },
+          { id: 128, title: 'Print matrix elements diagonally', tag: 'NEW' },
+          { id: 129, title: 'Find the transpose of a matrix', tag: 'NEW' },
+          { id: 130, title: 'Find the sum of primary and secondary diagonals', tag: 'NEW' }
+        ]
+      },
+      {
+        id: 't9',
+        title: '9. Scenario-Based Implementation',
+        questions: [
+          { id: 131, title: 'Library Late Fee Calculator', tag: 'Original' },
+          { id: 132, title: 'String Shifts', tag: 'Original' },
+          { id: 133, title: 'Convert Number Words to Digits', tag: 'Original' }
+        ]
+      },
+      {
+        id: 't10',
+        title: '10. Parentheses and Monotonic Stack',
+        questions: [
+          { id: 134, title: 'Maximum Nesting Depth of Parentheses', tag: 'Original' },
+          { id: 135, title: 'Remove Outermost Parentheses', tag: 'Original' },
+          { id: 136, title: 'Valid Parentheses', tag: 'Original' },
+          { id: 137, title: 'Next Greater Element', tag: 'Original' },
+          { id: 138, title: 'Remove K Digits', tag: 'Original' }
+        ]
+      },
+      {
+        id: 't11',
+        title: '11. Greedy, Intervals and Heaps',
+        questions: [
+          { id: 139, title: 'N Meetings in One Room', tag: 'Original' },
+          { id: 140, title: 'Merge Overlapping Intervals', tag: 'Original' },
+          { id: 141, title: 'Minimum Number of Platforms', tag: 'Original' },
+          { id: 142, title: 'Jump Game I', tag: 'Original' },
+          { id: 143, title: 'Minimum Cost to Connect Sticks', tag: 'Original' }
+        ]
+      },
+      {
+        id: 't12',
+        title: '12. Dynamic Programming and Backtracking',
+        questions: [
+          { id: 144, title: 'Climbing Stairs', tag: 'Original' },
+          { id: 145, title: 'Maximum Sum of Non-Adjacent Elements', tag: 'Original' },
+          { id: 146, title: 'Grid Paths', tag: 'Original' },
+          { id: 147, title: 'Unique Paths II', tag: 'Original' },
+          { id: 148, title: 'Subset Sum Problem', tag: 'Original' },
+          { id: 149, title: 'Count Subsets with Sum K', tag: 'Original' },
+          { id: 150, title: 'Minimum Coins', tag: 'Original' },
+          { id: 151, title: 'Coin Change II', tag: 'Original' },
+          { id: 152, title: 'Partition Equal Subset Sum', tag: 'Original' },
+          { id: 153, title: '0/1 Knapsack', tag: 'Original' },
+          { id: 154, title: 'Longest Increasing Subsequence', tag: 'Original' },
+          { id: 155, title: 'Longest Common Subsequence', tag: 'Original' },
+          { id: 156, title: 'Longest Palindromic Subsequence', tag: 'Original' },
+          { id: 157, title: 'String Permutations', tag: 'Original' },
+          { id: 158, title: 'Combination Sum', tag: 'Original' },
+          { id: 159, title: 'Palindrome Partitioning', tag: 'Original' },
+          { id: 160, title: 'Rat in a Maze', tag: 'Original' }
+        ]
+      },
+      {
+        id: 't13',
+        title: '13. Graphs and Grid',
+        questions: [
+          { id: 161, title: 'Number of Connected Components', tag: 'Original' },
+          { id: 162, title: 'Shortest Path in an Undirected Graph with Unit Weights', tag: 'Original' },
+          { id: 163, title: 'Number of Islands', tag: 'Original' },
+          { id: 164, title: 'Shortest Distance in a Binary Maze', tag: 'Original' },
+          { id: 165, title: 'Shortest Path in a Directed Acyclic Graph (DAG)', tag: 'Original' }
+        ]
+      },
+      {
+        id: 't14',
+        title: '14. Array Rotation and Searching',
+        questions: [
+          { id: 166, title: 'Find the number of rotations in a sorted rotated array', tag: 'NEW' },
+          { id: 167, title: 'Find the minimum element in a rotated sorted array', tag: 'NEW' },
+          { id: 168, title: 'Search an element in a nearly sorted array', tag: 'NEW' },
+          { id: 169, title: 'Find the first missing positive integer', tag: 'NEW' }
+        ]
+      }
+    ];
+
+    const ALL_QUESTIONS = TOPICS.flatMap(t => t.questions.map(q => ({ ...q, topicId: t.id, topicTitle: t.title })));
+    const QUESTION_MAP = Object.fromEntries(ALL_QUESTIONS.map(q => [q.id, q]));
+
+    function getLocalDateStr(date = new Date()) {
+      const y = date.getFullYear();
+      const m = String(date.getMonth() + 1).padStart(2, '0');
+      const d = String(date.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
+
+    function addDays(dateStr, days) {
+      const [y, m, d] = dateStr.split('-').map(Number);
+      const dt = new Date(y, m - 1, d);
+      dt.setDate(dt.getDate() + days);
+      return getLocalDateStr(dt);
+    }
+
+    function formatShortDate(dateStr) {
+      if (!dateStr) return '—';
+      const [y, m, d] = dateStr.split('-').map(Number);
+      const dt = new Date(y, m - 1, d);
+      return dt.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' });
+    }
+
+    function formatCompactDate(dateStr) {
+      if (!dateStr) return '—';
+      const [y, m, d] = dateStr.split('-').map(Number);
+      const dt = new Date(y, m - 1, d);
+      return dt.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+    }
+
+    const TODAY = getLocalDateStr();
+
+    let state = {
+      startDate: TODAY,
+      dailyTarget: 3,
+      darkMode: false,
+      activeView: 'sheet',
+      revisitCheckDate: TODAY,
+      searchQuery: '',
+      filterTopic: 'all',
+      filterStatus: 'all',
+      collapsedTopics: {},
+      expandedQuestionId: null,
+      // solvedOrder: array of question IDs in exact order ticked
+      solvedOrder: [],
+      // per-question metadata: { [qId]: { customDate: '', revisitsDone: { 1: true, ... }, notes: '' } }
+      meta: {}
+    };
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          state = {
+            ...state,
+            ...parsed,
+            collapsedTopics: parsed.collapsedTopics || {},
+            solvedOrder: Array.isArray(parsed.solvedOrder) ? parsed.solvedOrder : [],
+            meta: parsed.meta || {}
+          };
+        }
+      } catch (e) {
+        // Ignore storage errors in restricted environments
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          startDate: state.startDate,
+          dailyTarget: state.dailyTarget,
+          darkMode: state.darkMode,
+          solvedOrder: state.solvedOrder,
+          meta: state.meta
+        }));
+      } catch (e) {
+        // Ignore storage errors
+      }
+    }
+
+    function getQuestionSchedule(qId) {
+      const idx = state.solvedOrder.indexOf(qId);
+      if (idx === -1) return null;
+      const target = Math.max(1, Number(state.dailyTarget) || 3);
+      const batchDay = Math.floor(idx / target) + 1;
+      const qMeta = state.meta[qId] || {};
+      const baseDate = qMeta.customDate || addDays(state.startDate, batchDay - 1);
+      const revisitsDone = qMeta.revisitsDone || {};
+      const checkpoints = REVISIT_DAYS.map(offset => ({
+        offset,
+        date: addDays(baseDate, offset),
+        done: Boolean(revisitsDone[offset])
+      }));
+      const nextCheckpoint = checkpoints.find(c => !c.done && c.date >= TODAY) || checkpoints.find(c => !c.done) || null;
+      const dueTodayCheckpoint = checkpoints.find(c => c.date === TODAY && !c.done) || null;
+      const allDone = checkpoints.every(c => c.done);
+
+      return {
+        batchDay,
+        baseDate,
+        checkpoints,
+        nextCheckpoint,
+        dueTodayCheckpoint,
+        allDone,
+        doneCount: checkpoints.filter(c => c.done).length
+      };
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      const msgEl = document.getElementById('toast-msg');
+      msgEl.textContent = msg;
+      el.classList.remove('opacity-0', 'translate-y-2');
+      el.classList.add('opacity-100', 'translate-y-0');
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        el.classList.remove('opacity-100', 'translate-y-0');
+        el.classList.add('opacity-0', 'translate-y-2');
+      }, 3200);
+    }
+
+    function toggleSolved(qId) {
+      const idx = state.solvedOrder.indexOf(qId);
+      const target = Math.max(1, Number(state.dailyTarget) || 3);
+      if (idx === -1) {
+        state.solvedOrder.push(qId);
+        const newCount = state.solvedOrder.length;
+        const batchNum = Math.floor((newCount - 1) / target) + 1;
+        const posInBatch = ((newCount - 1) % target) + 1;
+        if (posInBatch === target) {
+          const baseDate = addDays(state.startDate, batchNum - 1);
+          showToast(`Batch Day ${batchNum} complete (${target}/${target})! Scheduled for Day 1 (${formatCompactDate(addDays(baseDate, 1))}) through Day 120.`);
+        } else {
+          showToast(`Solved! Batch Day ${batchNum} (${posInBatch}/${target}) — 15 revisits scheduled.`);
+        }
+      } else {
+        state.solvedOrder.splice(idx, 1);
+        showToast('Question unmarked.');
+      }
+      saveState();
+      renderAll();
+    }
+
+    function toggleRevisitCheckpoint(qId, offset) {
+      if (!state.meta[qId]) state.meta[qId] = { customDate: '', revisitsDone: {}, notes: '' };
+      if (!state.meta[qId].revisitsDone) state.meta[qId].revisitsDone = {};
+      state.meta[qId].revisitsDone[offset] = !state.meta[qId].revisitsDone[offset];
+      saveState();
+      renderAll();
+    }
+
+    function updateQuestionMeta(qId, field, value) {
+      if (!state.meta[qId]) state.meta[qId] = { customDate: '', revisitsDone: {}, notes: '' };
+      state.meta[qId][field] = value;
+      saveState();
+      if (field === 'customDate') {
+        renderAll();
+      }
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function applyTheme() {
+      document.documentElement.classList.toggle('dark', state.darkMode);
+      const btn = document.getElementById('btn-theme');
+      btn.innerHTML = `<i data-lucide="${state.darkMode ? 'sun' : 'moon'}" class="w-4 h-4"></i>`;
+    }
+
+    function populateTopicDropdown() {
+      const sel = document.getElementById('filter-topic');
+      const current = sel.value;
+      sel.innerHTML = '<option value="all">All 14 Topics</option>' +
+        TOPICS.map(t => `<option value="${t.id}">${escapeHtml(t.title)} (${t.questions.length})</option>`).join('');
+      sel.value = current || 'all';
+    }
+
+    function renderKPIs() {
+      const total = ALL_QUESTIONS.length;
+      const solved = state.solvedOrder.length;
+      const pct = total > 0 ? Math.round((solved / total) * 100) : 0;
+      const target = Math.max(1, Number(state.dailyTarget) || 3);
+      const completedBatches = Math.floor(solved / target);
+      const remainder = solved % target;
+      const activeBatchDay = completedBatches + 1;
+
+      let dueTodayCount = 0;
+      let totalRevisitsTicked = 0;
+      state.solvedOrder.forEach(qId => {
+        const sched = getQuestionSchedule(qId);
+        if (!sched) return;
+        if (sched.dueTodayCheckpoint) dueTodayCount++;
+        totalRevisitsTicked += sched.doneCount;
+      });
+
+      document.getElementById('kpi-solved').textContent = solved;
+      document.getElementById('kpi-pct').textContent = `${pct}%`;
+      document.getElementById('kpi-progress-bar').style.width = `${pct}%`;
+      document.getElementById('kpi-batch-label').textContent = `Day ${activeBatchDay}`;
+      document.getElementById('kpi-batch-progress').textContent = `${remainder} / ${target}`;
+
+      const dotsEl = document.getElementById('kpi-batch-dots');
+      let dotsHtml = '';
+      const displayDots = Math.min(target, 10);
+      for (let i = 0; i < displayDots; i++) {
+        const filled = i < remainder;
+        dotsHtml += `<span class="h-1.5 flex-1 rounded-full transition-all" style="background-color: ${filled ? 'var(--brass)' : 'var(--surface-subtle)'};"></span>`;
+      }
+      dotsEl.innerHTML = dotsHtml;
+
+      document.getElementById('kpi-today-date').textContent = formatCompactDate(TODAY);
+      document.getElementById('kpi-due-today').textContent = dueTodayCount;
+      document.getElementById('kpi-batches-done').textContent = completedBatches;
+      document.getElementById('kpi-revisits-done').textContent = `${totalRevisitsTicked} revisit checkpoint${totalRevisitsTicked === 1 ? '' : 's'} ticked`;
+
+      const badge = document.getElementById('nav-due-badge');
+      if (dueTodayCount > 0) {
+        badge.textContent = dueTodayCount;
+        badge.classList.remove('hidden');
+      } else {
+        badge.classList.add('hidden');
+      }
+    }
+
+    function renderSheet() {
+      const container = document.getElementById('topics-container');
+      const query = state.searchQuery.trim().toLowerCase();
+      const topicFilter = state.filterTopic;
+      const statusFilter = state.filterStatus;
+
+      let visibleCount = 0;
+      let html = '';
+
+      TOPICS.forEach(topic => {
+        if (topicFilter !== 'all' && topic.id !== topicFilter) return;
+
+        const matchingQuestions = topic.questions.filter(q => {
+          const isSolved = state.solvedOrder.includes(q.id);
+          const sched = isSolved ? getQuestionSchedule(q.id) : null;
+
+          if (query) {
+            const hay = `${q.id} ${q.title} ${topic.title} ${q.tag}`.toLowerCase();
+            if (!hay.includes(query)) return false;
+          }
+          if (statusFilter === 'solved' && !isSolved) return false;
+          if (statusFilter === 'unsolved' && isSolved) return false;
+          if (statusFilter === 'due' && !(sched && sched.dueTodayCheckpoint)) return false;
+          if (statusFilter === 'new' && q.tag !== 'NEW') return false;
+          return true;
+        });
+
+        if (matchingQuestions.length === 0) return;
+        visibleCount += matchingQuestions.length;
+
+        const topicSolvedCount = topic.questions.filter(q => state.solvedOrder.includes(q.id)).length;
+        const topicPct = Math.round((topicSolvedCount / topic.questions.length) * 100);
+        const isCollapsed = Boolean(state.collapsedTopics[topic.id]) && !query && statusFilter === 'all';
+
+        html += `
+          <div class="card rounded-2xl overflow-hidden">
+            <button data-toggle-topic="${topic.id}" class="w-full px-4 sm:px-5 py-3.5 flex items-center justify-between gap-3 text-left hover:opacity-90 transition-opacity">
+              <div class="flex items-center gap-3 min-w-0">
+                <i data-lucide="${isCollapsed ? 'chevron-right' : 'chevron-down'}" class="w-4 h-4 text-muted flex-shrink-0"></i>
+                <h2 class="font-semibold text-sm sm:text-base truncate">${escapeHtml(topic.title)}</h2>
+              </div>
+              <div class="flex items-center gap-3 flex-shrink-0">
+                <div class="hidden sm:flex items-center gap-2 w-24">
+                  <div class="h-1.5 flex-1 rounded-full surface-subtle overflow-hidden">
+                    <div class="h-full rounded-full transition-all" style="width: ${topicPct}%; background-color: var(--accent);"></div>
+                  </div>
+                </div>
+                <span class="text-xs font-medium px-2.5 py-1 rounded-full surface-subtle text-muted">
+                  <strong style="color: var(--ink);">${topicSolvedCount}</strong> / ${topic.questions.length}
+                </span>
+              </div>
+            </button>
+            ${isCollapsed ? '' : `
+              <div class="border-t border-hairline divide-y" style="border-color: var(--border);">
+                ${matchingQuestions.map(q => renderQuestionRow(q)).join('')}
+              </div>
+            `}
+          </div>
+        `;
+      });
+
+      if (!html) {
+        html = `
+          <div class="card rounded-2xl p-10 text-center space-y-2">
+            <p class="font-editorial text-lg font-medium">No matching questions</p>
+            <p class="text-xs text-muted">Try clearing your search or switching the status filter.</p>
+          </div>
+        `;
+      }
+
+      container.innerHTML = html;
+      document.getElementById('sheet-match-count').textContent = `Showing ${visibleCount} of ${ALL_QUESTIONS.length} questions`;
+    }
+
+    function renderQuestionRow(q) {
+      const isSolved = state.solvedOrder.includes(q.id);
+      const sched = isSolved ? getQuestionSchedule(q.id) : null;
+      const isExpanded = state.expandedQuestionId === q.id;
+      const qMeta = state.meta[q.id] || {};
+
+      let statusBadge = '';
+      if (isSolved && sched) {
+        if (sched.dueTodayCheckpoint) {
+          statusBadge = `<span class="px-2 py-0.5 rounded-full text-[11px] font-semibold accent-bg whitespace-nowrap">Due Today &middot; Day ${sched.dueTodayCheckpoint.offset}</span>`;
+        } else if (sched.allDone) {
+          statusBadge = `<span class="px-2 py-0.5 rounded-full text-[11px] font-semibold done-soft whitespace-nowrap">Mastered (15/15)</span>`;
+        } else if (sched.nextCheckpoint) {
+          statusBadge = `<span class="px-2 py-0.5 rounded-full text-[11px] font-medium surface-subtle text-muted whitespace-nowrap">Next: Day ${sched.nextCheckpoint.offset} (${formatCompactDate(sched.nextCheckpoint.date)})</span>`;
+        }
+      }
+
+      return `
+        <div class="transition-colors" style="border-color: var(--border);">
+          <div class="px-4 sm:px-5 py-3 flex items-center gap-3">
+            <input type="checkbox" class="dsa-check" data-solve-id="${q.id}" ${isSolved ? 'checked' : ''} aria-label="Mark ${escapeHtml(q.title)} solved" />
+            <span class="text-xs font-mono text-muted w-7 flex-shrink-0">#${q.id}</span>
+            <button data-expand-q="${q.id}" class="flex-1 text-left min-w-0 flex items-center gap-2 group">
+              <span class="text-sm font-medium truncate group-hover:underline ${isSolved ? 'line-through opacity-65' : ''}">${escapeHtml(q.title)}</span>
+              ${q.tag === 'NEW' ? '<span class="px-1.5 py-0.5 text-[10px] font-semibold tracking-wide rounded brass-soft flex-shrink-0">NEW</span>' : ''}
+            </button>
+
+            <div class="flex items-center gap-2 flex-shrink-0">
+              ${isSolved && sched ? `<span class="hidden md:inline-block px-2 py-0.5 rounded-md text-[11px] font-medium brass-soft">Day ${sched.batchDay}</span>` : ''}
+              <div class="hidden sm:block">${statusBadge}</div>
+              <button data-expand-q="${q.id}" class="p-1.5 rounded-lg text-muted hover:opacity-80 surface-subtle" title="View revisit schedule &amp; notes" aria-label="Expand details">
+                <i data-lucide="${isExpanded ? 'chevron-up' : 'calendar-days'}" class="w-3.5 h-3.5"></i>
+              </button>
+            </div>
+          </div>
+
+          ${isExpanded ? renderQuestionDrawer(q, isSolved, sched, qMeta) : ''}
+        </div>
+      `;
+    }
+
+    function renderQuestionDrawer(q, isSolved, sched, qMeta) {
+      return `
+        <div class="px-4 sm:px-5 pb-4 pt-2 surface-subtle border-t border-hairline space-y-4">
+          ${isSolved && sched ? `
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <div class="flex flex-wrap items-center gap-2 text-xs">
+                <span class="px-2.5 py-1 rounded-lg font-semibold brass-soft">Batch Day ${sched.batchDay}</span>
+                <span class="text-muted">Base Date: <strong style="color: var(--ink);">${formatShortDate(sched.baseDate)}</strong></span>
+                <span class="text-muted">&middot; ${sched.doneCount}/15 revisits completed</span>
+              </div>
+              <div class="flex items-center gap-2 text-xs">
+                <label class="text-muted">Override Date:</label>
+                <input type="date" data-custom-date="${q.id}" value="${escapeHtml(qMeta.customDate || '')}" class="px-2 py-1 text-xs rounded-lg card border border-hairline focus:outline-none" />
+              </div>
+            </div>
+
+            <div>
+              <p class="text-[11px] font-semibold uppercase tracking-wider text-muted mb-2">15 Revisit Checkpoints (Click to mark reviewed)</p>
+              <div class="grid grid-cols-3 sm:grid-cols-5 lg:grid-cols-5 gap-2">
+                ${sched.checkpoints.map(cp => {
+                  const isDue = cp.date === TODAY && !cp.done;
+                  const cls = cp.done
+                    ? 'done-soft border-transparent'
+                    : isDue
+                      ? 'accent-bg border-transparent'
+                      : 'card border-hairline';
+                  return `
+                    <button data-revisit-qid="${q.id}" data-revisit-offset="${cp.offset}" class="revisit-pill px-2.5 py-2 rounded-xl border text-left flex flex-col gap-0.5 ${cls}">
+                      <div class="flex items-center justify-between">
+                        <span class="text-[11px] font-semibold">Day ${cp.offset}</span>
+                        ${cp.done ? '<i data-lucide="check" class="w-3 h-3"></i>' : ''}
+                      </div>
+                      <span class="text-[10px] ${isDue ? 'text-white/90' : 'text-muted'}">${formatCompactDate(cp.date)}</span>
+                    </button>
+                  `;
+                }).join('')}
+              </div>
+            </div>
+          ` : `
+            <div class="flex items-center justify-between gap-3 text-xs text-muted">
+              <span>Tick this question's checkbox above to assign it to the current 3-question daily batch and auto-generate all 15 revisit dates.</span>
+              <button data-solve-id-btn="${q.id}" class="px-3 py-1.5 rounded-lg accent-bg font-medium whitespace-nowrap">Mark Solved</button>
+            </div>
+          `}
+
+          <div>
+            <label class="block text-[11px] font-semibold uppercase tracking-wider text-muted mb-1.5">Approach / Complexity Notes</label>
+            <textarea data-note-qid="${q.id}" rows="2" placeholder="Write key intuition, edge cases, or time/space complexity..." class="w-full px-3 py-2 text-xs sm:text-sm rounded-xl card border border-hairline focus:outline-none">${escapeHtml(qMeta.notes || '')}</textarea>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderRevisitView() {
+      const checkDate = state.revisitCheckDate || TODAY;
+      document.getElementById('revisit-date-picker').value = checkDate;
+      document.getElementById('revisit-selected-label').textContent = formatShortDate(checkDate);
+
+      const dueItems = [];
+      const upcomingByDate = {};
+
+      for (let d = 1; d <= 14; d++) {
+        upcomingByDate[addDays(checkDate, d)] = [];
+      }
+
+      state.solvedOrder.forEach(qId => {
+        const sched = getQuestionSchedule(qId);
+        const q = QUESTION_MAP[qId];
+        if (!sched || !q) return;
+
+        sched.checkpoints.forEach(cp => {
+          if (cp.date === checkDate) {
+            dueItems.push({ q, sched, cp });
+          } else if (upcomingByDate[cp.date]) {
+            upcomingByDate[cp.date].push({ q, sched, cp });
+          }
+        });
+      });
+
+      const pendingCount = dueItems.filter(i => !i.cp.done).length;
+      document.getElementById('revisit-due-sub').textContent = `${dueItems.length} scheduled (${pendingCount} pending)`;
+      document.getElementById('revisit-due-count-pill').textContent = `${pendingCount} pending`;
+
+      const dueList = document.getElementById('revisit-due-list');
+      if (dueItems.length === 0) {
+        dueList.innerHTML = `
+          <div class="py-10 text-center space-y-2">
+            <p class="font-editorial text-lg font-medium">Clear slate for ${formatCompactDate(checkDate)}</p>
+            <p class="text-xs text-muted max-w-xs mx-auto">No questions are due for revisit on this date. Solve 3 questions in the Sheet tab, then tap <strong>+1d</strong> or <strong>+3d</strong> above to see them scheduled here.</p>
+          </div>
+        `;
+      } else {
+        dueList.innerHTML = dueItems.map(({ q, sched, cp }) => `
+          <div class="p-3.5 rounded-xl border border-hairline flex items-center justify-between gap-3 ${cp.done ? 'surface-subtle opacity-75' : 'card'}">
+            <div class="flex items-center gap-3 min-w-0">
+              <input type="checkbox" class="dsa-check" data-revisit-qid="${q.id}" data-revisit-offset="${cp.offset}" ${cp.done ? 'checked' : ''} aria-label="Mark Day ${cp.offset} revisit done for ${escapeHtml(q.title)}" />
+              <div class="min-w-0">
+                <p class="text-sm font-medium truncate ${cp.done ? 'line-through' : ''}">#${q.id} ${escapeHtml(q.title)}</p>
+                <p class="text-[11px] text-muted truncate">${escapeHtml(q.topicTitle)} &middot; Batch Day ${sched.batchDay}</p>
+              </div>
+            </div>
+            <span class="px-2.5 py-1 rounded-lg text-[11px] font-semibold whitespace-nowrap ${cp.done ? 'done-soft' : 'accent-soft'}">
+              Day ${cp.offset}
+            </span>
+          </div>
+        `).join('');
+      }
+
+      const upcomingList = document.getElementById('revisit-upcoming-list');
+      const nonEmptyDates = Object.entries(upcomingByDate).filter(([, items]) => items.length > 0);
+      if (nonEmptyDates.length === 0) {
+        upcomingList.innerHTML = `
+          <p class="text-xs text-muted py-6 text-center">No revisits scheduled in the next 14 days.</p>
+        `;
+      } else {
+        upcomingList.innerHTML = nonEmptyDates.map(([dateStr, items]) => `
+          <button data-jump-date="${dateStr}" class="w-full p-3 rounded-xl border border-hairline card hover:opacity-85 transition-opacity text-left flex items-center justify-between gap-3">
+            <div>
+              <p class="text-xs font-semibold">${formatShortDate(dateStr)}</p>
+              <p class="text-[11px] text-muted truncate max-w-[210px]">${items.map(i => `#${i.q.id} (D${i.cp.offset})`).join(', ')}</p>
+            </div>
+            <span class="px-2 py-0.5 rounded-full text-[11px] font-semibold brass-soft whitespace-nowrap">${items.length} Q${items.length > 1 ? 's' : ''}</span>
+          </button>
+        `).join('');
+      }
+    }
+
+    function renderScheduleView() {
+      const target = Math.max(1, Number(state.dailyTarget) || 3);
+      document.getElementById('schedule-start-summary').textContent = `Start: ${formatShortDate(state.startDate)} · ${target} Qs / Day`;
+
+      const batchContainer = document.getElementById('batch-schedule-container');
+      if (state.solvedOrder.length === 0) {
+        batchContainer.innerHTML = `
+          <div class="py-8 text-center text-xs sm:text-sm text-muted">
+            Tick questions in the <strong>Sheet</strong> tab to automatically populate your daily 3-question batches and 15-checkpoint timeline here.
+          </div>
+        `;
+      } else {
+        const batches = [];
+        for (let i = 0; i < state.solvedOrder.length; i += target) {
+          const batchDay = Math.floor(i / target) + 1;
+          const qIds = state.solvedOrder.slice(i, i + target);
+          const baseDate = addDays(state.startDate, batchDay - 1);
+          batches.push({ batchDay, qIds, baseDate });
+        }
+
+        batchContainer.innerHTML = `
+          <table class="w-full text-left border-collapse text-xs">
+            <thead>
+              <tr class="border-b border-hairline text-muted">
+                <th class="py-2.5 pr-3 font-semibold whitespace-nowrap">Batch</th>
+                <th class="py-2.5 px-3 font-semibold whitespace-nowrap">Solved Date</th>
+                <th class="py-2.5 px-3 font-semibold min-w-[200px]">Questions (${target}/Day)</th>
+                ${REVISIT_DAYS.map(d => `<th class="py-2.5 px-2 font-semibold whitespace-nowrap text-center">D${d}</th>`).join('')}
+              </tr>
+            </thead>
+            <tbody class="divide-y" style="border-color: var(--border);">
+              ${batches.map(b => `
+                <tr>
+                  <td class="py-3 pr-3 whitespace-nowrap">
+                    <span class="px-2 py-0.5 rounded-md font-semibold brass-soft">Day ${b.batchDay}</span>
+                  </td>
+                  <td class="py-3 px-3 whitespace-nowrap font-mono text-[11px]">${formatCompactDate(b.baseDate)}</td>
+                  <td class="py-3 px-3">
+                    <div class="space-y-0.5">
+                      ${b.qIds.map(id => `<div class="truncate max-w-[230px]" title="${escapeHtml(QUESTION_MAP[id].title)}"><span class="text-muted font-mono">#${id}</span> ${escapeHtml(QUESTION_MAP[id].title)}</div>`).join('')}
+                    </div>
+                  </td>
+                  ${REVISIT_DAYS.map(offset => {
+                    const dt = addDays(b.baseDate, offset);
+                    const isToday = dt === TODAY;
+                    return `<td class="py-3 px-2 text-center whitespace-nowrap font-mono text-[11px] ${isToday ? 'font-bold' : 'text-muted'}" style="${isToday ? 'color: var(--accent);' : ''}">${formatCompactDate(dt)}</td>`;
+                  }).join('')}
+                </tr>
+              `).join('')}
+            </tbody>
+          </table>
+        `;
+      }
+
+      const statsGrid = document.getElementById('topic-stats-grid');
+      statsGrid.innerHTML = TOPICS.map(t => {
+        const solved = t.questions.filter(q => state.solvedOrder.includes(q.id)).length;
+        const pct = Math.round((solved / t.questions.length) * 100);
+        return `
+          <div class="p-3.5 rounded-xl surface-subtle border border-hairline space-y-2">
+            <div class="flex items-center justify-between gap-2 text-xs">
+              <span class="font-medium truncate">${escapeHtml(t.title)}</span>
+              <span class="font-mono text-muted whitespace-nowrap">${solved}/${t.questions.length} (${pct}%)</span>
+            </div>
+            <div class="h-1.5 rounded-full card overflow-hidden">
+              <div class="h-full rounded-full transition-all" style="width: ${pct}%; background-color: var(--accent);"></div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderActiveView() {
+      ['sheet', 'revisit', 'schedule'].forEach(v => {
+        const sec = document.getElementById(`view-${v}`);
+        const tab = document.getElementById(`tab-${v}`);
+        const active = state.activeView === v;
+        sec.classList.toggle('hidden', !active);
+        if (active) {
+          tab.classList.add('card', 'shadow-sm');
+          tab.style.color = 'var(--ink)';
+        } else {
+          tab.classList.remove('card', 'shadow-sm');
+          tab.style.color = 'var(--ink-muted)';
+        }
+      });
+    }
+
+    function renderAll() {
+      applyTheme();
+      renderKPIs();
+      renderActiveView();
+      renderSheet();
+      renderRevisitView();
+      renderScheduleView();
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function downloadFile(filename, content, mime) {
+      const blob = new Blob([content], { type: mime });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    function exportCSV() {
+      const headers = ['#', 'Topic', 'Question', 'Tag', 'Solved', 'Batch Day', 'Base Date', ...REVISIT_DAYS.map(d => `Day ${d}`), 'Notes'];
+      const rows = ALL_QUESTIONS.map(q => {
+        const isSolved = state.solvedOrder.includes(q.id);
+        const sched = isSolved ? getQuestionSchedule(q.id) : null;
+        const notes = (state.meta[q.id] && state.meta[q.id].notes) || '';
+        const vals = [
+          q.id,
+          q.topicTitle,
+          q.title,
+          q.tag,
+          isSolved ? 'TRUE' : 'FALSE',
+          sched ? sched.batchDay : '',
+          sched ? sched.baseDate : '',
+          ...REVISIT_DAYS.map((_, idx) => (sched ? sched.checkpoints[idx].date : '')),
+          notes
+        ];
+        return vals.map(v => `"${String(v).replace(/"/g, '""')}"`).join(',');
+      });
+      downloadFile('dsa-spaced-repetition-sheet.csv', [headers.join(','), ...rows].join('\n'), 'text/csv;charset=utf-8;');
+      showToast('CSV exported.');
+    }
+
+    function bindEvents() {
+      // View tabs
+      document.querySelectorAll('.nav-tab').forEach(btn => {
+        btn.addEventListener('click', () => {
+          state.activeView = btn.dataset.view;
+          renderAll();
+        });
+      });
+
+      document.getElementById('btn-jump-revisits').addEventListener('click', () => {
+        state.activeView = 'revisit';
+        state.revisitCheckDate = TODAY;
+        renderAll();
+      });
+
+      // Theme toggle
+      document.getElementById('btn-theme').addEventListener('click', () => {
+        state.darkMode = !state.darkMode;
+        saveState();
+        renderAll();
+      });
+
+      // Search & Filters
+      document.getElementById('search-input').addEventListener('input', e => {
+        state.searchQuery = e.target.value;
+        renderSheet();
+        if (window.lucide) lucide.createIcons();
+      });
+
+      document.getElementById('filter-topic').addEventListener('change', e => {
+        state.filterTopic = e.target.value;
+        renderSheet();
+        if (window.lucide) lucide.createIcons();
+      });
+
+      document.getElementById('filter-status').addEventListener('change', e => {
+        state.filterStatus = e.target.value;
+        renderSheet();
+        if (window.lucide) lucide.createIcons();
+      });
+
+      document.getElementById('btn-toggle-all').addEventListener('click', e => {
+        const allCollapsed = TOPICS.every(t => state.collapsedTopics[t.id]);
+        TOPICS.forEach(t => {
+          state.collapsedTopics[t.id] = !allCollapsed;
+        });
+        e.target.textContent = allCollapsed ? 'Collapse All' : 'Expand All';
+        renderSheet();
+        if (window.lucide) lucide.createIcons();
+      });
+
+      // Delegated events inside Sheet container
+      const topicsContainer = document.getElementById('topics-container');
+      topicsContainer.addEventListener('change', e => {
+        if (e.target.matches('[data-solve-id]')) {
+          toggleSolved(Number(e.target.dataset.solveId));
+        } else if (e.target.matches('[data-custom-date]')) {
+          updateQuestionMeta(Number(e.target.dataset.customDate), 'customDate', e.target.value);
+          showToast('Custom solved date updated.');
+        }
+      });
+
+      topicsContainer.addEventListener('input', e => {
+        if (e.target.matches('[data-note-qid]')) {
+          updateQuestionMeta(Number(e.target.dataset.noteQid), 'notes', e.target.value);
+        }
+      });
+
+      topicsContainer.addEventListener('click', e => {
+        const toggleBtn = e.target.closest('[data-toggle-topic]');
+        if (toggleBtn) {
+          const tid = toggleBtn.dataset.toggleTopic;
+          state.collapsedTopics[tid] = !state.collapsedTopics[tid];
+          renderSheet();
+          if (window.lucide) lucide.createIcons();
+          return;
+        }
+        const expandBtn = e.target.closest('[data-expand-q]');
+        if (expandBtn) {
+          const qid = Number(expandBtn.dataset.expandQ);
+          state.expandedQuestionId = state.expandedQuestionId === qid ? null : qid;
+          renderSheet();
+          if (window.lucide) lucide.createIcons();
+          return;
+        }
+        const revisitBtn = e.target.closest('[data-revisit-qid]');
+        if (revisitBtn) {
+          toggleRevisitCheckpoint(Number(revisitBtn.dataset.revisitQid), Number(revisitBtn.dataset.revisitOffset));
+          return;
+        }
+        const solveQuickBtn = e.target.closest('[data-solve-id-btn]');
+        if (solveQuickBtn) {
+          toggleSolved(Number(solveQuickBtn.dataset.solveIdBtn));
+        }
+      });
+
+      // Revisit view events
+      document.getElementById('revisit-date-picker').addEventListener('change', e => {
+        if (e.target.value) {
+          state.revisitCheckDate = e.target.value;
+          renderRevisitView();
+          if (window.lucide) lucide.createIcons();
+        }
+      });
+
+      document.querySelectorAll('.date-quick-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const off = Number(btn.dataset.offset);
+          state.revisitCheckDate = addDays(TODAY, off);
+          renderRevisitView();
+          if (window.lucide) lucide.createIcons();
+        });
+      });
+
+      document.getElementById('revisit-due-list').addEventListener('change', e => {
+        if (e.target.matches('[data-revisit-qid]')) {
+          toggleRevisitCheckpoint(Number(e.target.dataset.revisitQid), Number(e.target.dataset.revisitOffset));
+        }
+      });
+
+      document.getElementById('revisit-upcoming-list').addEventListener('click', e => {
+        const btn = e.target.closest('[data-jump-date]');
+        if (btn) {
+          state.revisitCheckDate = btn.dataset.jumpDate;
+          renderRevisitView();
+          if (window.lucide) lucide.createIcons();
+        }
+      });
+
+      // Settings modal
+      const settingsModal = document.getElementById('modal-settings');
+      const confirmModal = document.getElementById('modal-confirm-reset');
+
+      document.getElementById('btn-settings').addEventListener('click', () => {
+        document.getElementById('input-start-date').value = state.startDate;
+        document.getElementById('input-daily-target').value = state.dailyTarget;
+        settingsModal.classList.remove('hidden');
+        settingsModal.classList.add('flex');
+      });
+
+      document.getElementById('btn-close-settings').addEventListener('click', () => {
+        settingsModal.classList.add('hidden');
+        settingsModal.classList.remove('flex');
+      });
+
+      settingsModal.addEventListener('click', e => {
+        if (e.target === settingsModal) {
+          settingsModal.classList.add('hidden');
+          settingsModal.classList.remove('flex');
+        }
+      });
+
+      document.getElementById('btn-save-settings').addEventListener('click', () => {
+        const newStart = document.getElementById('input-start-date').value || TODAY;
+        const newTarget = Math.max(1, Math.min(20, Number(document.getElementById('input-daily-target').value) || 3));
+        state.startDate = newStart;
+        state.dailyTarget = newTarget;
+        saveState();
+        settingsModal.classList.add('hidden');
+        settingsModal.classList.remove('flex');
+        renderAll();
+        showToast('Schedule settings saved.');
+      });
+
+      document.getElementById('btn-export-csv').addEventListener('click', exportCSV);
+
+      document.getElementById('btn-export-json').addEventListener('click', () => {
+        const payload = JSON.stringify({
+          startDate: state.startDate,
+          dailyTarget: state.dailyTarget,
+          solvedOrder: state.solvedOrder,
+          meta: state.meta
+        }, null, 2);
+        downloadFile('dsa-sheet-backup.json', payload, 'application/json');
+        showToast('JSON backup downloaded.');
+      });
+
+      document.getElementById('input-import-json').addEventListener('change', e => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const parsed = JSON.parse(reader.result);
+            if (Array.isArray(parsed.solvedOrder)) {
+              state.startDate = parsed.startDate || state.startDate;
+              state.dailyTarget = parsed.dailyTarget || state.dailyTarget;
+              state.solvedOrder = parsed.solvedOrder;
+              state.meta = parsed.meta || {};
+              saveState();
+              renderAll();
+              showToast('Backup restored successfully.');
+            } else {
+              showToast('Invalid backup file format.');
+            }
+          } catch (err) {
+            showToast('Could not read JSON file.');
+          }
+        };
+        reader.readAsText(file);
+        e.target.value = '';
+      });
+
+      document.getElementById('btn-ask-reset').addEventListener('click', () => {
+        settingsModal.classList.add('hidden');
+        settingsModal.classList.remove('flex');
+        confirmModal.classList.remove('hidden');
+        confirmModal.classList.add('flex');
+      });
+
+      document.getElementById('btn-cancel-reset').addEventListener('click', () => {
+        confirmModal.classList.add('hidden');
+        confirmModal.classList.remove('flex');
+      });
+
+      document.getElementById('btn-confirm-reset').addEventListener('click', () => {
+        state.solvedOrder = [];
+        state.meta = {};
+        state.expandedQuestionId = null;
+        saveState();
+        confirmModal.classList.add('hidden');
+        confirmModal.classList.remove('flex');
+        renderAll();
+        showToast('All progress reset.');
+      });
+    }
+
+    loadState();
+    populateTopicDropdown();
+    bindEvents();
+    renderAll();
+  </script>
+</body>
+</html>
